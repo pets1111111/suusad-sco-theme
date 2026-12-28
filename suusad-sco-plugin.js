@@ -227,14 +227,13 @@ function injectAssets() {
       }
 
       #rightPanel:has(#paymentOptions) > div[style*="margin-top"] {
-        display: none !important;
+        margin-top: 0 !important;
+        display: block !important;
+        width: 100% !important;
       }
 
       #rightPanel:has(#paymentOptions) div[style*="display: inline-grid"] {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        gap: 8px !important;
+        display: none !important;
       }
 
       #rightPanel:has(#paymentOptions) img[alt="MOP"] {
@@ -265,6 +264,7 @@ function injectAssets() {
         justify-content: center !important;
       }
 
+      #paymentOptions .buttonContainer > div,
       #paymentOptions .buttonContainer button {
         width: 100% !important;
         max-width: 100% !important;
@@ -273,35 +273,6 @@ function injectAssets() {
         border-radius: 16px !important;
         font-size: 20px !important;
         font-weight: 800 !important;
-      }
-
-      /* Hide gift card & cash only — never hide cardPaymentButton! */
-      #paymentOptions .giftCardPaymentButton,
-      #paymentOptions .cashPaymentButton {
-        display: none !important;
-      }
-
-      #paymentOptions .cardPaymentButton,
-      #paymentOptions .cardPaymentButton button {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        background-color: var(--suusad-green) !important;
-        background-image: none !important;
-        border-color: var(--suusad-green) !important;
-        color: #ffffff !important;
-        box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
-        border-radius: 16px !important;
-      }
-
-      #paymentOptions .cardPaymentButton span,
-      #paymentOptions .cardPaymentButton i,
-      #paymentOptions .cardPaymentButton svg {
-        color: #ffffff !important;
-      }
-
-      #paymentOptions .cardPaymentButton img {
-        filter: brightness(0) invert(1) !important;
       }
 
       /* Prevent top bar "Valmis" clipping on 720px portrait screens */
@@ -327,6 +298,36 @@ function injectAssets() {
         font-size: 11px !important;
         gap: 3px !important;
       }
+    }
+
+    /* ===== GLOBAL PAYMENT OPTIONS (both portrait & desktop) ===== */
+    #paymentOptions .giftCardPaymentButton,
+    #paymentOptions .cashPaymentButton {
+      display: none !important;
+    }
+
+    #paymentOptions .cardPaymentButton,
+    #paymentOptions .cardPaymentButton > div,
+    #paymentOptions .cardPaymentButton button {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background-color: var(--suusad-green) !important;
+      background-image: none !important;
+      border-color: var(--suusad-green) !important;
+      color: #ffffff !important;
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
+      border-radius: 16px !important;
+    }
+
+    #paymentOptions .cardPaymentButton span,
+    #paymentOptions .cardPaymentButton i,
+    #paymentOptions .cardPaymentButton svg {
+      color: #ffffff !important;
+    }
+
+    #paymentOptions .cardPaymentButton img {
+      filter: brightness(0) invert(1) !important;
     }
 
     /* ===== 4. SUBBAR (Ostukorv, KLIENT, TÜHISTA TEHING, LISA TOODE) ===== */
