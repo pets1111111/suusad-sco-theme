@@ -71,10 +71,23 @@ function injectAssets() {
     .statusBar span, .statusBar div, .statusBar button {
       color: var(--suusad-dark) !important;
     }
+    /* Keep HELP icon + label on one clean line & ensure right icons have breathing room */
     .statusBarItemLeft, .statusBarItemRight {
       border: 0 !important;
       position: relative !important;
       z-index: 4 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 0 8px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    .statusBarItemLeft > span, .statusBarItemRight > span {
+      display: inline-block !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
     }
     .statusBar img {
       filter: brightness(0) saturate(100%) opacity(0.72) !important;
@@ -102,15 +115,15 @@ function injectAssets() {
     .statusBar > div[style*="position: absolute"] > div {
       float: none !important;
       height: auto !important;
-      padding: 7px 14px !important;
+      padding: 6px 12px !important;
       border-radius: 999px !important;
       display: inline-flex !important;
       align-items: center !important;
-      gap: 5px !important;
-      font-size: 13px !important;
+      gap: 4px !important;
+      font-size: 12px !important;
       font-weight: 700 !important;
       text-transform: uppercase !important;
-      letter-spacing: 0.04em !important;
+      letter-spacing: 0.03em !important;
       white-space: nowrap !important;
     }
     .statusBar > div[style*="position: absolute"] > div > div:first-child,
@@ -277,7 +290,7 @@ function injectAssets() {
       font-size: 20px !important;
     }
 
-    /* ===== 6. GREEN = YES / PAY ===== */
+    /* Bottom-right MAKSA button: full-width crisp green */
     #rightPanel button.greenButton,
     button.greenButton,
     [class*="payButton"],
@@ -286,12 +299,32 @@ function injectAssets() {
       border-color: var(--suusad-green) !important;
       color: #ffffff !important;
       font-weight: 800 !important;
-      font-size: 19px !important;
-      letter-spacing: 0.03em !important;
+      font-size: 20px !important;
+      letter-spacing: 0.04em !important;
       border-radius: 14px !important;
-      min-height: 60px !important;
+      min-height: 64px !important;
       width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
       box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
+    }
+
+    /* Turn Erply's bottom blue "Tasuda 9.00 €" bar into clean white rounded dock */
+    #leftPanel .totalPrice,
+    #leftPanel .totalPriceBar,
+    #leftPanel .basketFooter,
+    #leftPanel > div:last-child {
+      background-color: #ffffff !important;
+      background-image: none !important;
+      color: #181a1e !important;
+      border-top: 1px solid var(--suusad-line) !important;
+    }
+    #leftPanel > div:last-child span,
+    #leftPanel > div:last-child div,
+    #leftPanel .totalPrice span,
+    #leftPanel .totalPrice div {
+      color: #181a1e !important;
+      font-weight: 800 !important;
     }
 
     .button {
@@ -335,12 +368,12 @@ function styleInlineElements() {
     const left = document.getElementById('leftPanel');
     if (left) {
       left.querySelectorAll('div').forEach((el) => {
-        const bg = el.style && el.style.backgroundColor;
-        if (bg && (bg.includes('61, 148, 246') || bg.toLowerCase() === '#3d94f6')) {
+        const computedBg = window.getComputedStyle(el).backgroundColor || '';
+        const isBlue = computedBg.includes('61, 148, 246') || computedBg.includes('0, 122, 255') || computedBg.includes('33, 150, 243') || computedBg.includes('51, 153, 255') || (el.textContent && el.textContent.includes('Tasuda') && el.getBoundingClientRect().height < 110 && el.getBoundingClientRect().height > 30);
+        if (isBlue) {
           el.style.setProperty('background-color', '#ffffff', 'important');
           el.style.setProperty('color', '#181a1e', 'important');
           el.style.setProperty('border-top', '1px solid #e5e8ed', 'important');
-          el.style.setProperty('box-shadow', '0 -4px 16px rgba(17, 24, 39, 0.05)', 'important');
           el.querySelectorAll('span, div').forEach((child) => {
             child.style.setProperty('color', '#181a1e', 'important');
             child.style.setProperty('font-weight', '800', 'important');
