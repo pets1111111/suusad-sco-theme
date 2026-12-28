@@ -146,7 +146,7 @@ function injectAssets() {
         left: 16px !important;
         right: 16px !important;
         top: 84px !important;
-        bottom: 240px !important;
+        bottom: 292px !important;
         width: auto !important;
         height: auto !important;
         background-color: var(--suusad-white) !important;
@@ -164,17 +164,17 @@ function injectAssets() {
         top: auto !important;
         bottom: 16px !important;
         width: auto !important;
-        height: 208px !important;
+        height: 260px !important;
         background-color: var(--suusad-white) !important;
         border: 1px solid var(--suusad-line) !important;
         border-left: 6px solid var(--suusad-red) !important;
         border-radius: 22px !important;
         box-shadow: 0 10px 28px rgba(17, 24, 39, 0.07) !important;
-        padding: 12px 16px !important;
+        padding: 14px 18px !important;
         display: flex !important;
         flex-direction: column !important;
-        justify-content: space-between !important;
-        overflow: hidden !important;
+        justify-content: center !important;
+        overflow-y: auto !important;
         z-index: 3 !important;
       }
 
@@ -209,21 +209,21 @@ function injectAssets() {
       /* ===== PAYMENT SCREEN (#paymentOptions): EXPAND SO KAART & KINKEKAART FIT CLEANLY ===== */
       div:has(#paymentOptions) #leftPanel,
       .AppErply:has(#paymentOptions) #leftPanel {
-        bottom: 188px !important;
+        bottom: 264px !important;
       }
 
       #rightPanel:has(#paymentOptions) {
         box-sizing: border-box !important;
-        height: 148px !important;
-        overflow: hidden !important;
+        height: 230px !important;
+        overflow: visible !important;
         justify-content: center !important;
         gap: 0 !important;
-        padding: 16px 20px !important;
+        padding: 18px 20px !important;
       }
 
       div:has(#paymentOptions) #leftPanel,
       .AppErply:has(#paymentOptions) #leftPanel {
-        bottom: 182px !important;
+        bottom: 264px !important;
       }
 
       #rightPanel:has(#paymentOptions) > div[style*="margin-top"] {
