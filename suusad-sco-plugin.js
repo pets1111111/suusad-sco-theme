@@ -78,10 +78,31 @@ function preloadWelcomeImage() {
   } catch (_) {}
 }
 
+// Enter borderless fullscreen on first user gesture so Chrome chrome/tabs & taskbar hide automatically.
+let fullscreenBound = false;
+function bindFirstTapFullscreen() {
+  if (fullscreenBound || typeof document === 'undefined') return;
+  fullscreenBound = true;
+
+  const tryEnterFullscreen = () => {
+    try {
+      if (document.fullscreenElement) return;
+      const el = document.documentElement;
+      if (el && el.requestFullscreen) {
+        const res = el.requestFullscreen();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch (_) {}
+  };
+
+  document.addEventListener('pointerdown', tryEnterFullscreen, { passive: true, capture: true });
+}
+
 export default function suusadScoPlugin(/* store, state, action */) {
   try {
     injectAssets();
     preloadWelcomeImage();
+    bindFirstTapFullscreen();
     console.log('[suusad-sco-plugin] theme loaded');
   } catch (err) {
     console.warn('[suusad-sco-plugin] error:', err);
@@ -93,5 +114,6 @@ try {
   if (typeof document !== 'undefined') {
     injectAssets();
     preloadWelcomeImage();
+    bindFirstTapFullscreen();
   }
 } catch (_) {}
