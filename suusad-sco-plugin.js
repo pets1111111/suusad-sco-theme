@@ -209,19 +209,24 @@ function injectAssets() {
       /* ===== PAYMENT SCREEN (#paymentOptions): EXPAND SO KAART & KINKEKAART FIT CLEANLY ===== */
       div:has(#paymentOptions) #leftPanel,
       .AppErply:has(#paymentOptions) #leftPanel {
-        bottom: 362px !important;
+        bottom: 188px !important;
       }
 
       #rightPanel:has(#paymentOptions) {
-        height: 330px !important;
-        overflow-y: auto !important;
+        height: 156px !important;
+        overflow: hidden !important;
         justify-content: center !important;
-        gap: 14px !important;
-        padding: 20px 20px 24px !important;
+        gap: 0 !important;
+        padding: 18px 20px !important;
+      }
+
+      div:has(#paymentOptions) #leftPanel,
+      .AppErply:has(#paymentOptions) #leftPanel {
+        bottom: 188px !important;
       }
 
       #rightPanel:has(#paymentOptions) > div[style*="margin-top"] {
-        margin-top: 0 !important;
+        display: none !important;
       }
 
       #rightPanel:has(#paymentOptions) div[style*="display: inline-grid"] {
