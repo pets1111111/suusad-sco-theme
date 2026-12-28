@@ -213,16 +213,17 @@ function injectAssets() {
       }
 
       #rightPanel:has(#paymentOptions) {
-        height: 156px !important;
+        box-sizing: border-box !important;
+        height: 148px !important;
         overflow: hidden !important;
         justify-content: center !important;
         gap: 0 !important;
-        padding: 18px 20px !important;
+        padding: 16px 20px !important;
       }
 
       div:has(#paymentOptions) #leftPanel,
       .AppErply:has(#paymentOptions) #leftPanel {
-        bottom: 188px !important;
+        bottom: 182px !important;
       }
 
       #rightPanel:has(#paymentOptions) > div[style*="margin-top"] {
@@ -274,15 +275,29 @@ function injectAssets() {
         font-weight: 800 !important;
       }
 
+      /* Keep ONLY the card payment button — hide gift card, cash (SULARAHA), and any other option */
+      #paymentOptions > div:not(.cardPaymentButton) {
+        display: none !important;
+      }
+
+      #paymentOptions .cardPaymentButton,
       #paymentOptions .cardPaymentButton button {
         background-color: var(--suusad-green) !important;
+        background-image: none !important;
         border-color: var(--suusad-green) !important;
         color: #ffffff !important;
         box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
+        border-radius: 16px !important;
       }
 
-      #paymentOptions .giftCardPaymentButton {
-        display: none !important;
+      #paymentOptions .cardPaymentButton span,
+      #paymentOptions .cardPaymentButton i,
+      #paymentOptions .cardPaymentButton svg {
+        color: #ffffff !important;
+      }
+
+      #paymentOptions .cardPaymentButton img {
+        filter: brightness(0) invert(1) !important;
       }
 
       /* Prevent top bar "Valmis" clipping on 720px portrait screens */
