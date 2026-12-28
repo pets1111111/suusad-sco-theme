@@ -330,6 +330,12 @@ function injectAssets() {
       filter: brightness(0) invert(1) !important;
     }
 
+    /* Hide tiny ERPLY logo watermark on card-terminal prompt */
+    #rightPanel img[alt*="erply" i],
+    #rightPanel img[src*="erply" i] {
+      display: none !important;
+    }
+
     /* ===== 4. SUBBAR (Ostukorv, KLIENT, TÜHISTA TEHING, LISA TOODE) ===== */
     .basketHeader {
       background-color: var(--suusad-white) !important;
@@ -485,9 +491,60 @@ function injectHeaderLogo() {
   } catch (_) {}
 }
 
+// 1-tap checkout: clicking MAKSE automatically clicks the single KAART button once
+// so the payment goes straight to the Lane/3000 terminal with zero extra tap.
+let autoClickCardUntil = 0;
+let payClickBound = false;
+
+function bindOneTapCardPayment() {
+  if (payClickBound || typeof document === 'undefined') return;
+  payClickBound = true;
+  document.addEventListener('click', (e) => {
+    try {
+      const btn = e.target && e.target.closest ? e.target.closest('button.greenButton') : null;
+      if (btn && btn.closest('#rightPanel')) {
+        autoClickCardUntil = Date.now() + 4000;
+      }
+      // If user explicitly taps Back to cart, disarm auto-click immediately.
+      const backBtn = e.target && e.target.closest ? e.target.closest('#leftPanel button.transparentButton') : null;
+      if (backBtn) {
+        autoClickCardUntil = 0;
+      }
+    } catch (_) {}
+  }, true);
+}
+
+function maybeAutoSelectCardAndLocalize() {
+  try {
+    if (autoClickCardUntil > 0 && Date.now() < autoClickCardUntil) {
+      const cardBtn = document.querySelector('#paymentOptions .cardPaymentButton button, #paymentOptions .cardPaymentButton > div, #paymentOptions .cardPaymentButton');
+      if (cardBtn && cardBtn.offsetParent !== null) {
+        autoClickCardUntil = 0;
+        setTimeout(() => {
+          try { cardBtn.click(); } catch (_) {}
+        }, 120);
+      }
+    }
+
+    // Translate "Apply your card" -> Estonian "Kasuta kaarditerminali →"
+    const right = document.getElementById('rightPanel');
+    if (right) {
+      const walker = document.createTreeWalker(right, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.trim() === 'Apply your card') {
+          node.nodeValue = 'Kasuta kaarditerminali →';
+        }
+      }
+    }
+  } catch (_) {}
+}
+
 function styleInlineElements() {
   try {
     injectHeaderLogo();
+    bindOneTapCardPayment();
+    maybeAutoSelectCardAndLocalize();
     const left = document.getElementById('leftPanel');
     if (left) {
       left.querySelectorAll('div').forEach((el) => {
