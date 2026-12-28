@@ -1,6 +1,6 @@
-﻿# SUUSAD.EE Iseteeninduskassa - 30 sek automaatne tagasitoomine (v2)
-# Leiab SCO ka siis, kui teine Chrome'i vaheleht vms aken on ette jäetud!
+﻿# SUUSAD.EE Iseteeninduskassa - 30 sek automaatne tagasitoomine (v3 - naha logiga)
 
+$ErrorActionPreference = 'Continue'
 $IdleSeconds = 30
 $CheckIntervalSeconds = 2
 $ScoUrl = 'https://sco.erply.com/#/app'
@@ -8,6 +8,8 @@ $ChromePath = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 if (-not (Test-Path $ChromePath)) {
     $ChromePath = 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
 }
+
+Write-Host 'SUUSAD.EE SCO automaat TOOTAB! (30 sek paus -> toob SCO ette)' -ForegroundColor Green
 
 Add-Type -TypeDefinition @"
 using System;
@@ -87,6 +89,7 @@ function Focus-Window($proc) {
 }
 
 function Start-ScoKiosk {
+    Write-Host "$(Get-Date -Format 'HH:mm:ss') Avan SCO uues aknas..." -ForegroundColor Cyan
     if (Test-Path $ChromePath) {
         Start-Process -FilePath $ChromePath -ArgumentList @(
             '--kiosk',
@@ -110,7 +113,9 @@ while ($true) {
 
     if ($alreadyTriggered) { continue }
 
-    # 1. Try dedicated SCO window first
+    Write-Host "$(Get-Date -Format 'HH:mm:ss') 30 sek tais! Toon SCO ette..." -ForegroundColor Yellow
+
+    # 1. Dedicated SCO window
     $sco = Get-ScoWindow
     if ($null -ne $sco) {
         $hwnd = Focus-Window $sco
@@ -121,7 +126,7 @@ while ($true) {
         continue
     }
 
-    # 2. Otherwise bring Chrome to front and switch to Tab 1 (Ctrl+1)
+    # 2. Chrome open with another tab -> bring forward & press Ctrl+1
     $chrome = Get-AnyChromeWindow
     if ($null -ne $chrome) {
         $hwnd = Focus-Window $chrome
@@ -137,7 +142,7 @@ while ($true) {
         }
     }
 
-    # 3. Fallback: open SCO in a fresh kiosk fullscreen window
+    # 3. Fallback: open SCO fresh in kiosk mode
     Start-ScoKiosk
     $alreadyTriggered = $true
 }
