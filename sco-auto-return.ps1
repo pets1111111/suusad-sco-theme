@@ -1,7 +1,5 @@
-﻿# SUUSAD.EE Iseteeninduskassa - 30 sek automaatne tagasitoomine
-# Töötab ilma lisatarkvarata (Windows PowerShell).
-# Kui ekraani/hiirt/klaviatuuri pole 30 sekundit puudutatud,
-# toob SCO akna automaatselt kõige ette täisekraanile.
+﻿# SUUSAD.EE Iseteeninduskassa - 30 sek automaatne tagasitoomine (v2)
+# Leiab SCO ka siis, kui teine Chrome'i vaheleht vms aken on ette jäetud!
 
 $IdleSeconds = 30
 $CheckIntervalSeconds = 2
@@ -74,6 +72,20 @@ function Get-ScoWindow {
         Select-Object -First 1
 }
 
+function Get-AnyChromeWindow {
+    Get-Process -Name 'chrome' -ErrorAction SilentlyContinue |
+        Where-Object { $_.MainWindowHandle -ne 0 -and -not [string]::IsNullOrWhiteSpace($_.MainWindowTitle) } |
+        Select-Object -First 1
+}
+
+function Focus-Window($proc) {
+    $hwnd = $proc.MainWindowHandle
+    [KioskWin32]::ShowWindow($hwnd, 9) | Out-Null   # SW_RESTORE
+    [KioskWin32]::SetForegroundWindow($hwnd) | Out-Null
+    Start-Sleep -Milliseconds 350
+    return $hwnd
+}
+
 function Start-ScoKiosk {
     if (Test-Path $ChromePath) {
         Start-Process -FilePath $ChromePath -ArgumentList @(
@@ -98,24 +110,34 @@ while ($true) {
 
     if ($alreadyTriggered) { continue }
 
+    # 1. Try dedicated SCO window first
     $sco = Get-ScoWindow
-    if ($null -eq $sco) {
-        Start-ScoKiosk
+    if ($null -ne $sco) {
+        $hwnd = Focus-Window $sco
+        if (-not [KioskWin32]::IsFullScreen($hwnd)) {
+            $wshell.SendKeys('{F11}')
+        }
         $alreadyTriggered = $true
         continue
     }
 
-    $hwnd = $sco.MainWindowHandle
-    $fg = [KioskWin32]::GetForegroundWindow()
-    if ($fg -ne $hwnd) {
-        [KioskWin32]::ShowWindow($hwnd, 9) | Out-Null   # SW_RESTORE
-        [KioskWin32]::SetForegroundWindow($hwnd) | Out-Null
+    # 2. Otherwise bring Chrome to front and switch to Tab 1 (Ctrl+1)
+    $chrome = Get-AnyChromeWindow
+    if ($null -ne $chrome) {
+        $hwnd = Focus-Window $chrome
+        $wshell.SendKeys('^1')
         Start-Sleep -Milliseconds 400
+        $scoAfter = Get-ScoWindow
+        if ($null -ne $scoAfter) {
+            if (-not [KioskWin32]::IsFullScreen($scoAfter.MainWindowHandle)) {
+                $wshell.SendKeys('{F11}')
+            }
+            $alreadyTriggered = $true
+            continue
+        }
     }
 
-    if (-not [KioskWin32]::IsFullScreen($hwnd)) {
-        $wshell.SendKeys('{F11}')
-    }
-
+    # 3. Fallback: open SCO in a fresh kiosk fullscreen window
+    Start-ScoKiosk
     $alreadyTriggered = $true
 }
