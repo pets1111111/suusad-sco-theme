@@ -1,7 +1,8 @@
-// SUUSAD.EE unified light theme plugin for Erply Self-Checkout (sco.erply.com)
-// Visual-only ES module: never modifies scanner, cart calculations, pricing, or swedbankIngenico EFT logic.
+// SUUSAD.EE v6 vertical single-column light theme plugin for Erply Self-Checkout (sco.erply.com)
+// Matches the approved vertical 9:16 mockup (suusad_sco_kassavaade.html) while keeping all native Erply logic intact.
 
 const WELCOME_IMG_URL = 'https://suusad.ee/wp-content/uploads/2026/12/suusad-sco-avakuva.png';
+const LOGO_URL = 'https://suusad.ee/suusad-logo.png';
 const STYLE_ID = 'suusad-sco-custom-theme';
 const FONT_ID = 'suusad-sco-montserrat-font';
 
@@ -40,7 +41,7 @@ function injectAssets() {
       color: var(--suusad-dark) !important;
     }
 
-    /* ===== 1. FULL-SCREEN UNIFIED LIGHT WELCOME SCREEN ===== */
+    /* ===== 1. WELCOME SCREEN ===== */
     .touchToStartWrapper {
       background-color: #ffffff !important;
       background-image: url('${WELCOME_IMG_URL}') !important;
@@ -49,118 +50,197 @@ function injectAssets() {
       background-size: contain !important;
       cursor: pointer !important;
     }
-
     .touchToStartWrapper > * {
       opacity: 0 !important;
       pointer-events: none !important;
     }
 
-    /* ===== 2. TOP BAR (HELP, Skanni, Makse, Valmis): CLEAN WHITE + RED STRIPE ===== */
+    /* ===== 2. TOP BAR: WHITE + RED STRIPE + SUUSAD.EE LOGO, ZERO OVERLAP ===== */
     .statusBar {
       background-color: var(--suusad-white) !important;
       color: var(--suusad-dark) !important;
       border-top: 5px solid var(--suusad-red) !important;
       border-bottom: 1px solid var(--suusad-line) !important;
       box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05) !important;
+      height: 68px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 0 12px !important;
     }
-
-    .statusBar span,
-    .statusBar div,
-    .statusBar button {
+    .statusBar span, .statusBar div, .statusBar button {
       color: var(--suusad-dark) !important;
     }
-
-    .statusBarItemLeft {
-      border-right: 1px solid var(--suusad-line) !important;
+    .statusBarItemLeft, .statusBarItemRight {
+      border: 0 !important;
+      position: relative !important;
+      z-index: 4 !important;
+    }
+    .statusBar img {
+      filter: brightness(0) saturate(100%) opacity(0.72) !important;
+    }
+    .statusBar img.suusad-header-logo {
+      filter: none !important;
+      height: 26px !important;
+      width: auto !important;
+      margin: 0 10px 0 4px !important;
+      display: block !important;
     }
 
-    .statusBarItemRight {
-      border-left: 1px solid var(--suusad-line) !important;
+    /* Steps wrapper: flow cleanly without overlapping HELP */
+    .statusBar > div[style*="position: absolute"] {
+      position: static !important;
+      transform: none !important;
+      left: auto !important;
+      margin: 0 auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      height: auto !important;
     }
-
-    /* Hide Erply's harsh blue chevron triangles & give icons dark tint on light header */
-    .statusBar > div[style*="position: absolute"] > div > div:first-child,
-    .statusBar > div[style*="position: absolute"] > div > div:last-child {
-      border-color: transparent !important;
-      display: none !important;
-    }
-
     .statusBar > div[style*="position: absolute"] > div {
+      float: none !important;
+      height: auto !important;
+      padding: 7px 14px !important;
       border-radius: 999px !important;
-      margin: 10px 4px !important;
-      height: calc(100% - 20px) !important;
-      padding: 0 18px !important;
       display: inline-flex !important;
       align-items: center !important;
-      gap: 6px !important;
+      gap: 5px !important;
+      font-size: 13px !important;
       font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.04em !important;
+      white-space: nowrap !important;
     }
-
+    .statusBar > div[style*="position: absolute"] > div > div:first-child,
+    .statusBar > div[style*="position: absolute"] > div > div:last-child {
+      display: none !important;
+    }
     .statusBar > div[style*="position: absolute"] > div[style*="0.2"] {
       background-color: var(--suusad-red-soft) !important;
       color: var(--suusad-red) !important;
     }
-
     .statusBar > div[style*="position: absolute"] > div[style*="0.2"] span {
       color: var(--suusad-red) !important;
       font-weight: 800 !important;
     }
 
-    .statusBar img {
-      filter: brightness(0) saturate(100%) opacity(0.75) !important;
+    /* ===== 3. VERTICAL PORTRAIT LAYOUT: FULL-WIDTH CART CARD ON TOP ===== */
+    @media (orientation: portrait), (max-width: 1100px) {
+      #leftPanel {
+        position: fixed !important;
+        left: 16px !important;
+        right: 16px !important;
+        top: 84px !important;
+        bottom: 240px !important;
+        width: auto !important;
+        height: auto !important;
+        background-color: var(--suusad-white) !important;
+        border: 1px solid var(--suusad-line) !important;
+        border-radius: 22px !important;
+        box-shadow: 0 10px 28px rgba(17, 24, 39, 0.06) !important;
+        overflow: hidden !important;
+        z-index: 2 !important;
+      }
+
+      #rightPanel {
+        position: fixed !important;
+        left: 16px !important;
+        right: 16px !important;
+        top: auto !important;
+        bottom: 16px !important;
+        width: auto !important;
+        height: 208px !important;
+        background-color: var(--suusad-white) !important;
+        border: 1px solid var(--suusad-line) !important;
+        border-left: 6px solid var(--suusad-red) !important;
+        border-radius: 22px !important;
+        box-shadow: 0 10px 28px rgba(17, 24, 39, 0.07) !important;
+        padding: 12px 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: hidden !important;
+        z-index: 3 !important;
+      }
+
+      /* Hide the giant grey t-shirt illustration on portrait */
+      #rightPanel img[alt="Scan product"] {
+        display: none !important;
+      }
+
+      #rightPanel > div > div.boldText {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        padding: 4px 0 !important;
+      }
+
+      #rightPanel .boldText img[alt="Scan"] {
+        width: 34px !important;
+        height: 34px !important;
+      }
+
+      #rightPanel .basketHeader {
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+      }
     }
 
-    /* ===== 3. SUBBAR (Ostukorv, KLIENT, TÜHISTA TEHING, LISA TOODE) ===== */
+    /* ===== 4. SUBBAR (Ostukorv, KLIENT, TÜHISTA TEHING, LISA TOODE) ===== */
     .basketHeader {
       background-color: var(--suusad-white) !important;
       color: var(--suusad-dark) !important;
       border-bottom: 1px solid var(--suusad-line) !important;
-      padding: 6px 10px !important;
-      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.03) !important;
+      padding: 8px 14px !important;
+      box-shadow: none !important;
     }
 
     #leftPanel > .basketHeader > span.boldText {
       color: var(--suusad-black) !important;
       font-weight: 800 !important;
-      font-size: 22px !important;
-      letter-spacing: -0.01em !important;
+      font-size: 24px !important;
+      letter-spacing: -0.02em !important;
+      padding-left: 4px !important;
     }
 
-    /* Secondary buttons (KLIENT, LISA TOODE): soft rounded light gray pills */
     #leftPanel .basketHeader button.lightBlueButton,
     #rightPanel .basketHeader button.lightBlueButton {
       background-color: var(--suusad-bg) !important;
       color: var(--suusad-dark) !important;
       border: 1px solid var(--suusad-line) !important;
-      border-radius: 12px !important;
+      border-radius: 999px !important;
       font-weight: 700 !important;
+      padding: 0 18px !important;
+      height: 44px !important;
       box-shadow: none !important;
     }
 
-    /* Cancel / NO buttons: SUUSAD.EE red (#e4151d), rounded */
+    /* RED = Cancel / NO */
     #leftPanel .basketHeader button.transparentButton,
     button.redButton {
       background-color: var(--suusad-red) !important;
       color: #ffffff !important;
       border: 0 !important;
-      border-radius: 12px !important;
+      border-radius: 14px !important;
       font-weight: 800 !important;
-      padding: 0 16px !important;
-      box-shadow: 0 6px 14px rgba(228, 21, 29, 0.22) !important;
+      padding: 0 18px !important;
+      height: 44px !important;
+      box-shadow: 0 6px 14px rgba(228, 21, 29, 0.24) !important;
     }
-
     #leftPanel .basketHeader button.transparentButton span,
     #leftPanel .basketHeader button.transparentButton i {
       color: #ffffff !important;
     }
 
-    /* ===== 4. PANELS & ROUNDED CARDS ===== */
-    #leftPanel {
-      background-color: var(--suusad-bg) !important;
-      border-right: 1px solid var(--suusad-line) !important;
-      box-shadow: 2px 0 14px rgba(17, 24, 39, 0.05) !important;
-    }
-
+    /* ===== 5. ROUNDED CART ROWS (NO WRAPPING PRICE) ===== */
     #leftPanel > div:nth-child(2) .boldText {
       color: var(--suusad-muted) !important;
       font-weight: 600 !important;
@@ -168,24 +248,21 @@ function injectAssets() {
 
     #productList {
       background-color: transparent !important;
-      padding: 12px !important;
+      padding: 14px !important;
     }
 
     #productList > div {
-      background-color: var(--suusad-white) !important;
+      background-color: var(--suusad-bg) !important;
       border: 1px solid var(--suusad-line) !important;
       border-radius: 16px !important;
       margin-bottom: 10px !important;
-      padding: 12px 14px !important;
-      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04) !important;
+      padding: 14px 16px !important;
     }
 
-    #productList span,
-    #productList div {
+    #productList span, #productList div {
       color: var(--suusad-dark) !important;
     }
 
-    /* Prevent prices from wrapping onto 2 lines (3.00 / €) */
     #productList [class*="price"],
     #productList [class*="Price"],
     #productList .boldText {
@@ -194,16 +271,13 @@ function injectAssets() {
       color: var(--suusad-black) !important;
     }
 
-    #rightPanel {
-      background-color: var(--suusad-bg) !important;
-    }
-
     #rightPanel .boldText > span {
       color: var(--suusad-black) !important;
       font-weight: 800 !important;
+      font-size: 20px !important;
     }
 
-    /* ===== 5. GREEN = YES / PAY, RED = NO / CANCEL ===== */
+    /* ===== 6. GREEN = YES / PAY ===== */
     #rightPanel button.greenButton,
     button.greenButton,
     [class*="payButton"],
@@ -212,14 +286,14 @@ function injectAssets() {
       border-color: var(--suusad-green) !important;
       color: #ffffff !important;
       font-weight: 800 !important;
-      font-size: 18px !important;
+      font-size: 19px !important;
       letter-spacing: 0.03em !important;
       border-radius: 14px !important;
-      min-height: 58px !important;
+      min-height: 60px !important;
+      width: 100% !important;
       box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
     }
 
-    /* Rounded primary modal buttons (e.g. TEHING HAKKAB AEGUMA: EI = red, JAH = green) */
     .button {
       border-radius: 12px !important;
       font-family: 'Montserrat', sans-serif !important;
@@ -233,7 +307,6 @@ function injectAssets() {
       font-weight: 800 !important;
     }
 
-    /* Modal cards rounded */
     div[class*="modal"],
     div[class*="Modal"],
     div[class*="dialog"],
@@ -244,9 +317,21 @@ function injectAssets() {
   `;
 }
 
-// Restyle Erply's inline-styled blue bottom total bar ("Tasuda 3.00 €") to clean white rounded dock.
+function injectHeaderLogo() {
+  try {
+    const bar = document.querySelector('.statusBar');
+    if (!bar || bar.querySelector('.suusad-header-logo')) return;
+    const img = document.createElement('img');
+    img.src = LOGO_URL;
+    img.alt = 'suusad.ee';
+    img.className = 'suusad-header-logo';
+    bar.insertBefore(img, bar.firstChild);
+  } catch (_) {}
+}
+
 function styleInlineElements() {
   try {
+    injectHeaderLogo();
     const left = document.getElementById('leftPanel');
     if (left) {
       left.querySelectorAll('div').forEach((el) => {
@@ -254,9 +339,8 @@ function styleInlineElements() {
         if (bg && (bg.includes('61, 148, 246') || bg.toLowerCase() === '#3d94f6')) {
           el.style.setProperty('background-color', '#ffffff', 'important');
           el.style.setProperty('color', '#181a1e', 'important');
-          el.style.setProperty('border-top', '2px solid #e5e8ed', 'important');
-          el.style.setProperty('border-radius', '20px 20px 0 0', 'important');
-          el.style.setProperty('box-shadow', '0 -6px 20px rgba(17, 24, 39, 0.06)', 'important');
+          el.style.setProperty('border-top', '1px solid #e5e8ed', 'important');
+          el.style.setProperty('box-shadow', '0 -4px 16px rgba(17, 24, 39, 0.05)', 'important');
           el.querySelectorAll('span, div').forEach((child) => {
             child.style.setProperty('color', '#181a1e', 'important');
             child.style.setProperty('font-weight', '800', 'important');
@@ -267,19 +351,17 @@ function styleInlineElements() {
   } catch (_) {}
 }
 
-function preloadWelcomeImage() {
+function preloadAssets() {
   try {
-    const img = new Image();
-    img.src = WELCOME_IMG_URL;
+    new Image().src = WELCOME_IMG_URL;
+    new Image().src = LOGO_URL;
   } catch (_) {}
 }
 
-// Auto-enter fullscreen on first tap so Chrome tabs/address bar hide cleanly.
 let fullscreenBound = false;
 function bindFirstTapFullscreen() {
   if (fullscreenBound || typeof document === 'undefined') return;
   fullscreenBound = true;
-
   const tryEnterFullscreen = () => {
     try {
       if (document.fullscreenElement) return;
@@ -290,7 +372,6 @@ function bindFirstTapFullscreen() {
       }
     } catch (_) {}
   };
-
   document.addEventListener('pointerdown', tryEnterFullscreen, { passive: true, capture: true });
 }
 
@@ -306,10 +387,10 @@ function startObserver() {
 export default function suusadScoPlugin(/* store, state, action */) {
   try {
     injectAssets();
-    preloadWelcomeImage();
+    preloadAssets();
     bindFirstTapFullscreen();
     startObserver();
-    console.log('[suusad-sco-plugin] v5 unified light theme loaded');
+    console.log('[suusad-sco-plugin] v6 vertical card theme loaded');
   } catch (err) {
     console.warn('[suusad-sco-plugin] error:', err);
   }
@@ -318,7 +399,7 @@ export default function suusadScoPlugin(/* store, state, action */) {
 try {
   if (typeof document !== 'undefined') {
     injectAssets();
-    preloadWelcomeImage();
+    preloadAssets();
     bindFirstTapFullscreen();
     startObserver();
   }
