@@ -275,13 +275,17 @@ function injectAssets() {
         font-weight: 800 !important;
       }
 
-      /* Keep ONLY the card payment button — hide gift card, cash (SULARAHA), and any other option */
-      #paymentOptions > div:not(.cardPaymentButton) {
+      /* Hide gift card & cash only — never hide cardPaymentButton! */
+      #paymentOptions .giftCardPaymentButton,
+      #paymentOptions .cashPaymentButton {
         display: none !important;
       }
 
       #paymentOptions .cardPaymentButton,
       #paymentOptions .cardPaymentButton button {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         background-color: var(--suusad-green) !important;
         background-image: none !important;
         border-color: var(--suusad-green) !important;
