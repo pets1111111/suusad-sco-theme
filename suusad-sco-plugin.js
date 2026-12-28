@@ -205,6 +205,107 @@ function injectAssets() {
         display: flex !important;
         justify-content: flex-end !important;
       }
+
+      /* ===== PAYMENT SCREEN (#paymentOptions): EXPAND SO KAART & KINKEKAART FIT CLEANLY ===== */
+      div:has(#paymentOptions) #leftPanel,
+      .AppErply:has(#paymentOptions) #leftPanel {
+        bottom: 490px !important;
+      }
+
+      #rightPanel:has(#paymentOptions) {
+        height: 458px !important;
+        overflow-y: auto !important;
+        justify-content: center !important;
+        gap: 14px !important;
+        padding: 20px 20px 24px !important;
+      }
+
+      #rightPanel:has(#paymentOptions) > div[style*="margin-top"] {
+        margin-top: 0 !important;
+      }
+
+      #rightPanel:has(#paymentOptions) div[style*="display: inline-grid"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+
+      #rightPanel:has(#paymentOptions) img[alt="MOP"] {
+        max-height: 36px !important;
+        width: auto !important;
+      }
+
+      #rightPanel:has(#paymentOptions) .scrollbar-container.ps {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      #paymentOptions {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+      }
+
+      #paymentOptions .buttonContainer {
+        width: 100% !important;
+        margin: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+      }
+
+      #paymentOptions .buttonContainer button {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        height: 88px !important;
+        border-radius: 16px !important;
+        font-size: 20px !important;
+        font-weight: 800 !important;
+      }
+
+      #paymentOptions .cardPaymentButton button {
+        background-color: var(--suusad-green) !important;
+        border-color: var(--suusad-green) !important;
+        color: #ffffff !important;
+        box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
+      }
+
+      #paymentOptions .giftCardPaymentButton button {
+        background-color: var(--suusad-bg) !important;
+        border: 1px solid var(--suusad-line) !important;
+        color: var(--suusad-dark) !important;
+        box-shadow: none !important;
+      }
+
+      /* Prevent top bar "Valmis" clipping on 720px portrait screens */
+      .statusBar {
+        padding: 0 6px !important;
+      }
+      .statusBar img.suusad-header-logo {
+        height: 22px !important;
+        margin: 0 4px 0 2px !important;
+      }
+      .statusBarItemLeft, .statusBarItemRight {
+        padding: 0 4px !important;
+        gap: 3px !important;
+      }
+      .statusBarItemLeft > span, .statusBarItemRight > span {
+        font-size: 11px !important;
+      }
+      .statusBar > div[style*="position: absolute"] {
+        gap: 2px !important;
+      }
+      .statusBar > div[style*="position: absolute"] > div {
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+        gap: 3px !important;
+      }
     }
 
     /* ===== 4. SUBBAR (Ostukorv, KLIENT, TÜHISTA TEHING, LISA TOODE) ===== */
