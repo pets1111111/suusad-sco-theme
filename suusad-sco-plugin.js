@@ -209,11 +209,11 @@ function injectAssets() {
       /* ===== PAYMENT SCREEN (#paymentOptions): EXPAND SO KAART & KINKEKAART FIT CLEANLY ===== */
       div:has(#paymentOptions) #leftPanel,
       .AppErply:has(#paymentOptions) #leftPanel {
-        bottom: 490px !important;
+        bottom: 362px !important;
       }
 
       #rightPanel:has(#paymentOptions) {
-        height: 458px !important;
+        height: 330px !important;
         overflow-y: auto !important;
         justify-content: center !important;
         gap: 14px !important;
@@ -276,11 +276,8 @@ function injectAssets() {
         box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28) !important;
       }
 
-      #paymentOptions .giftCardPaymentButton button {
-        background-color: var(--suusad-bg) !important;
-        border: 1px solid var(--suusad-line) !important;
-        color: var(--suusad-dark) !important;
-        box-shadow: none !important;
+      #paymentOptions .giftCardPaymentButton {
+        display: none !important;
       }
 
       /* Prevent top bar "Valmis" clipping on 720px portrait screens */
