@@ -1,0 +1,121 @@
+﻿# SUUSAD.EE Iseteeninduskassa - 30 sek automaatne tagasitoomine
+# Töötab ilma lisatarkvarata (Windows PowerShell).
+# Kui ekraani/hiirt/klaviatuuri pole 30 sekundit puudutatud,
+# toob SCO akna automaatselt kõige ette täisekraanile.
+
+$IdleSeconds = 30
+$CheckIntervalSeconds = 2
+$ScoUrl = 'https://sco.erply.com/#/app'
+$ChromePath = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+if (-not (Test-Path $ChromePath)) {
+    $ChromePath = 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
+}
+
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+
+public static class KioskWin32 {
+    [StructLayout(LayoutKind.Sequential)]
+    public struct LASTINPUTINFO {
+        public uint cbSize;
+        public uint dwTime;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    public static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int nIndex);
+
+    public static uint GetIdleMilliseconds() {
+        LASTINPUTINFO lii = new LASTINPUTINFO();
+        lii.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
+        if (!GetLastInputInfo(ref lii)) return 0;
+        return unchecked((uint)Environment.TickCount - lii.dwTime);
+    }
+
+    public static bool IsFullScreen(IntPtr hWnd) {
+        RECT r;
+        if (!GetWindowRect(hWnd, out r)) return false;
+        int w = GetSystemMetrics(0);
+        int h = GetSystemMetrics(1);
+        return (r.Right - r.Left) >= (w - 4) && (r.Bottom - r.Top) >= (h - 4);
+    }
+}
+"@
+
+$wshell = New-Object -ComObject WScript.Shell
+$alreadyTriggered = $false
+
+function Get-ScoWindow {
+    Get-Process -Name 'chrome' -ErrorAction SilentlyContinue |
+        Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match '^SCO\b|SCO - Google Chrome' } |
+        Select-Object -First 1
+}
+
+function Start-ScoKiosk {
+    if (Test-Path $ChromePath) {
+        Start-Process -FilePath $ChromePath -ArgumentList @(
+            '--kiosk',
+            $ScoUrl,
+            '--new-window',
+            '--no-first-run'
+        )
+    } else {
+        Start-Process $ScoUrl
+    }
+}
+
+while ($true) {
+    Start-Sleep -Seconds $CheckIntervalSeconds
+    $idleSec = [Math]::Floor([KioskWin32]::GetIdleMilliseconds() / 1000)
+
+    if ($idleSec -lt $IdleSeconds) {
+        $alreadyTriggered = $false
+        continue
+    }
+
+    if ($alreadyTriggered) { continue }
+
+    $sco = Get-ScoWindow
+    if ($null -eq $sco) {
+        Start-ScoKiosk
+        $alreadyTriggered = $true
+        continue
+    }
+
+    $hwnd = $sco.MainWindowHandle
+    $fg = [KioskWin32]::GetForegroundWindow()
+    if ($fg -ne $hwnd) {
+        [KioskWin32]::ShowWindow($hwnd, 9) | Out-Null   # SW_RESTORE
+        [KioskWin32]::SetForegroundWindow($hwnd) | Out-Null
+        Start-Sleep -Milliseconds 400
+    }
+
+    if (-not [KioskWin32]::IsFullScreen($hwnd)) {
+        $wshell.SendKeys('{F11}')
+    }
+
+    $alreadyTriggered = $true
+}
