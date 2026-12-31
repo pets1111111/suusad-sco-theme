@@ -1,7 +1,8 @@
-﻿# SUUSAD.EE Iseteeninduskassa - 30 sek automaatne tagasitoomine (v3 - naha logiga)
+﻿# SUUSAD.EE Iseteeninduskassa - 60 sek (1 min) automaatne tagasitoomine (v4)
+# Leiab SCO ka siis, kui teine Chrome'i vaheleht vms aken on ette jäetud!
 
 $ErrorActionPreference = 'Continue'
-$IdleSeconds = 30
+$IdleSeconds = 60
 $CheckIntervalSeconds = 2
 $ScoUrl = 'https://sco.erply.com/#/app'
 $ChromePath = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
@@ -9,7 +10,7 @@ if (-not (Test-Path $ChromePath)) {
     $ChromePath = 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
 }
 
-Write-Host 'SUUSAD.EE SCO automaat TOOTAB! (30 sek paus -> toob SCO ette)' -ForegroundColor Green
+Write-Host 'SUUSAD.EE SCO automaat TOOTAB! (60 sek / 1 min paus -> toob SCO ette)' -ForegroundColor Green
 
 Add-Type -TypeDefinition @"
 using System;
@@ -113,7 +114,7 @@ while ($true) {
 
     if ($alreadyTriggered) { continue }
 
-    Write-Host "$(Get-Date -Format 'HH:mm:ss') 30 sek tais! Toon SCO ette..." -ForegroundColor Yellow
+    Write-Host "$(Get-Date -Format 'HH:mm:ss') 60 sek tais! Toon SCO ette..." -ForegroundColor Yellow
 
     # 1. Dedicated SCO window
     $sco = Get-ScoWindow
